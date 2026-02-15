@@ -1,8 +1,7 @@
 package middleware
 
 import (
-	"core-banking-api/internal/errors"
-	"core-banking-api/internal/response"
+	"github.com/phestplus/bitto/internal/response"
 
 	"github.com/gin-gonic/gin"
 )

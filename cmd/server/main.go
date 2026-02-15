@@ -7,13 +7,15 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
-
+	"net/http"
+	"go.uber.org/zap" 
 	"github.com/gin-gonic/gin"
-	"core-banking-api/internal/config"
-	"core-banking-api/internal/database"
-	"core-banking-api/internal/logger"
-	"core-banking-api/internal/middleware"
+	"github.com/phestplus/bitto/internal/config"
+	"github.com/phestplus/bitto/internal/database"
+	"github.com/phestplus/bitto/internal/logger"
+	"github.com/phestplus/bitto/internal/middleware"
 )
+
 
 func main() {
 	config.Load()

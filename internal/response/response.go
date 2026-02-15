@@ -1,6 +1,9 @@
 package response
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/phestplus/bitto/internal/errors"
+)
 
 type Response struct {
 	Code    string      `json:"code"`
@@ -17,7 +20,7 @@ func Success(c *gin.Context, message string, data interface{}) {
 }
 
 func Error(c *gin.Context, err error) {
-	if appErr, ok := err.(*AppError); ok {
+	if appErr, ok := err.(*errors.AppError); ok {
 		c.JSON(appErr.Status, Response{
 			Code:    appErr.Code,
 			Message: appErr.Message,

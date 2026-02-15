@@ -2,8 +2,8 @@ package database
 
 import (
 	"fmt"
+	"github.com/phestplus/bitto/internal/config"
 	"log"
-	"core-banking-api/internal/config"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"

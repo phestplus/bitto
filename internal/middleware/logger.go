@@ -2,10 +2,12 @@ package middleware
 
 import (
 	"time"
-	"core-banking-api/internal/logger"
 
 	"github.com/gin-gonic/gin"
+	"github.com/phestplus/bitto/internal/logger"
+	"go.uber.org/zap"
 )
+
 
 func RequestLogger() gin.HandlerFunc {
 	return func(c *gin.Context) {
