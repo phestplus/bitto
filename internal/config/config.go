@@ -30,9 +30,9 @@ func Load() {
 	}
 
 	Cfg = Config{
-		AppName:   os.Getenv("APP_NAME"),
-		AppEnv:    os.Getenv("APP_ENV"),
-		AppPort:   os.Getenv("APP_PORT"),
+		AppName: os.Getenv("APP_NAME"),
+		AppEnv:  os.Getenv("APP_ENV"),
+		AppPort: os.Getenv("APP_PORT"),
 
 		DBHost:     os.Getenv("DB_HOST"),
 		DBPort:     os.Getenv("DB_PORT"),
