@@ -1,31 +1,59 @@
 package main
 
 import (
-	"log"
+	"context"
+	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
-	"bitto/internal/config"
-	"bitto/internal/logger"
 	"github.com/gin-gonic/gin"
+	"core-banking-api/internal/config"
+	"core-banking-api/internal/database"
+	"core-banking-api/internal/logger"
+	"core-banking-api/internal/middleware"
 )
 
 func main() {
-
-	logger.Init("debug")
-	logger.Log.Info("Logger initialized")
 	config.Load()
 	logger.Init(config.Cfg.LogLevel)
-	logger.Log.Info("Config loaded", zap.String("env", config.Cfg.AppEnv))
+	logger.Log.Info("Config loaded and logger initialized")
+
 	database.Connect()
-	logger.Log.Info("DB Connected")
+
 	router := gin.New()
+	router.Use(middleware.RequestLogger(), middleware.ErrorHandler())
 
 	router.GET("/health", func(c *gin.Context) {
-		c.JSON(200, gin.H{
-			"status": "ok",
-		})
+		c.JSON(200, gin.H{"status": "ok"})
 	})
 
-	if err := router.Run(":8080"); err != nil {
-		log.Fatal(err)
+	srv := &http.Server{
+		Addr:    fmt.Sprintf(":%s", config.Cfg.AppPort),
+		Handler: router,
 	}
+
+	// Start server in goroutine
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logger.Log.Fatal("Server failed", zap.Error(err))
+		}
+	}()
+	logger.Log.Info("Server started", zap.String("port", config.Cfg.AppPort))
+
+	// Wait for interrupt signal
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+	<-quit
+
+	logger.Log.Info("Shutting down server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		logger.Log.Fatal("Server forced to shutdown", zap.Error(err))
+	}
+
+	logger.Log.Info("Server exiting")
 }
